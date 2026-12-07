@@ -194,7 +194,7 @@ class _ScreenBuscaDashboardState extends State<ScreenBuscaDashboard> {
                         width: larguraCard,
                         child: const StatCard(
                           titulo: 'Aposentados',
-                          valor: '722',
+                          valor: '398.930',
                           icone: Icons.history,
                           corIcone: Colors.purple,
                         ),

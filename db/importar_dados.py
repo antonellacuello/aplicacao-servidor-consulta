@@ -10,7 +10,7 @@ csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
 
 load_dotenv("../.env")
 
-dir_dados = Path("./clean_data")
+dir_dados = Path(__file__).parent / "clean_data"
 path_cargos = dir_dados/"cargos_limpos.csv"
 path_aposentados = dir_dados/"aposentados_limpos.csv"
 
@@ -38,13 +38,18 @@ for arquivo in arquivos.values():
     if not arquivo.is_file():
         raise FileNotFoundError(f"Arquivo não encontrado: {arquivo}")
 
-config = {
-    "host": os.getenv("DB_HOST", "localhost"),
-    "port": os.getenv("DB_PORT", "5433"),
-    "dbname": os.getenv("DB_NAME"),
-    "user": os.getenv("DB_USER"),
-    "password": os.environ["DB_PASSWORD"],
-}
+database_url = os.getenv("DATABASE_URL")
+
+if database_url:
+    config = {"conninfo": database_url}
+else:
+    config = {
+        "host": os.getenv("DB_HOST", "localhost"),
+        "port": os.getenv("DB_PORT", "5433"),
+        "dbname": os.getenv("DB_NAME"),
+        "user": os.getenv("DB_USER"),
+        "password": os.environ["DB_PASSWORD"],
+    }
 
 with psycopg.connect(**config) as conexao:
     with conexao.cursor() as cursor:
