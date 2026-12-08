@@ -30,7 +30,7 @@ RUN flutter pub get
 COPY . .
 
 # 7. Compila para Web com a URL da API 
-ARG API_BASE_URL=http://localhost:3000
+ARG API_BASE_URL=https://aplicacao-servidor-consulta.onrender.com
 RUN flutter build web --release --dart-define=API_BASE_URL=${API_BASE_URL}
 
 # Servidor Nginx de Produção ( Otimização para a versão web compilada do Flutter )
@@ -39,6 +39,6 @@ FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build/web /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 10000
 
 CMD ["nginx", "-g", "daemon off;"]
