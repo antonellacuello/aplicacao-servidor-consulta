@@ -1,7 +1,7 @@
-# Google maldito não coloca a versão oficial no Docker Hub
+
 FROM debian:bookworm-slim AS build
 
-# 1. Instala ferramentas essenciais do sistema
+# Instala ferramentas essenciais
 RUN apt-get update && apt-get install -y \
     curl \
     git \
@@ -10,29 +10,36 @@ RUN apt-get update && apt-get install -y \
     zip \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Baixa a versão estável oficial direto do repositório do Google 
+# Baixa o Flutter estável
 RUN git clone --depth 1 -b stable https://github.com/flutter/flutter.git /flutter
 
-# 3. Adiciona o Flutter e o Dart ao PATH do Linux
 ENV PATH="/flutter/bin:${PATH}"
 
-# 4. Configuração de segurança do Git e pré-carregamento dos binários da Web
+# Cria usuário sem privilégios e transfere o Flutter
+RUN useradd -m -u 1000 flutter \
+    && chown -R flutter:flutter /flutter
+
+# A partir daqui, executa os comandos como usuário flutter
+USER flutter
+
 RUN git config --global --add safe.directory /flutter
 
 WORKDIR /app
 
-# 5. Copia as dependências e resolve os pacotes
-COPY pubspec.yaml ./
+# Copia os arquivos com as permissões corretas
+COPY --chown=flutter:flutter pubspec.yaml ./
+
+# Instala as dependências
 RUN flutter pub get
 
-# 6. Copia todo o código-fonte da aplicação
-COPY . .
+# Copia o restante do projeto
+COPY --chown=flutter:flutter . .
 
-# 7. Compila para Web com a URL da API 
+# Compila o Flutter Web
 ARG API_BASE_URL=https://aplicacao-servidor-consulta.onrender.com
 RUN flutter build web --release --dart-define=API_BASE_URL=${API_BASE_URL}
 
-# Servidor Nginx de Produção ( Otimização para a versão web compilada do Flutter )
+# Servidor Nginx
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
