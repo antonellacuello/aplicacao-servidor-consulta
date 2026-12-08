@@ -17,8 +17,7 @@ RUN git clone --depth 1 -b stable https://github.com/flutter/flutter.git /flutte
 ENV PATH="/flutter/bin:${PATH}"
 
 # 4. Configuração de segurança do Git e pré-carregamento dos binários da Web
-RUN git config --global --add safe.directory /flutter \
-    && flutter precache --web
+RUN git config --global --add safe.directory /flutter
 
 WORKDIR /app
 
